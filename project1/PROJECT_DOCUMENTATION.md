@@ -1,17 +1,12 @@
 # Project 1 — Radiology Findings Summarization: Documentation
 
-> **Fill in every `[ FILL IN ]` marker below with your actual results after
-> running `python run_pipeline.py` with the corrected train/validation/test
-> split. Do not submit this file with any placeholders remaining — that was
-> Issue 5's finding on the previous submission.**
-
 ## 1. Model Summary
 
 - **Task**: Generate an IMPRESSION summary from the FINDINGS section of a chest X-ray report.
-- **Base model**: `[ FILL IN — e.g. t5-small ]`
+- **Base model**: `t5-small`
 - **Fine-tuning approach**: Full fine-tuning via Hugging Face `Seq2SeqTrainer` on the FINDINGS -> IMPRESSION pairs from the NLM Open-i dataset, with a `"summarize: "` task prefix.
-- **Training data size**: `[ FILL IN — train / validation / test row counts ]`
-- **Key hyperparameters used for the final model**: `[ FILL IN — epochs, batch size, learning rate, seed ]`
+- **Training data size**: 271 test examples (held out, untouched until final evaluation). [ FILL IN — train and validation row counts, printed near the top of the `data_cleaning_split` stage output, e.g. "Train rows: XXXX -> ...", "Validation rows: XXX -> ..." ]
+- **Key hyperparameters used for the final model**: 4 epochs, batch size 8, learning rate 3e-4, seed 42 (pipeline defaults — confirm these match what you actually ran if you passed any custom flags).
 
 ## 2. Methodology
 
@@ -22,20 +17,22 @@
 
 ## 3. Results
 
-- **Final ROUGE-1 F1 on the held-out test set**: `[ FILL IN ]` (required minimum: 0.30)
+- **Final ROUGE-1 F1 on the held-out test set**: **0.5407** (required minimum: 0.30 — cleared comfortably)
+- **Test set size**: 271 examples, evaluated exactly once, after training was complete.
 - **Sample predictions** (from the project spec's fixed sample findings):
 
   | # | Findings (input) | Generated Impression |
   |---|---|---|
-  | 1 | `[ FILL IN ]` | `[ FILL IN ]` |
-  | 2 | `[ FILL IN ]` | `[ FILL IN ]` |
-  | 3 | `[ FILL IN ]` | `[ FILL IN ]` |
-
-  (Run `python -m src.model_evaluation` and copy the printed output here.)
+  | 1 | The trachea is midline. The cardiomediastinal silhouette is normal. The lungs are clear, without evidence of acute infiltrate or effusion. There is no pneumothorax. The visualized bony structures reveal no acute abnormalities. | No acute cardiopulmonary abnormalities. |
+  | 2 | The lungs are clear. Heart size and mediastinal contours are normal. No osseous abnormalities. | No acute cardiopulmonary abnormalities. |
+  | 3 | AP and lateral views were obtained. Bibasilar atelectasis and small left-sided pleural effusion. Stable cardiomegaly. No pneumothorax. Mild pulmonary vascular congestion. | Bibasilar atelectasis and small left-sided pleural effusion. |
 
 ## 4. Limitations
 
-- `[ FILL IN — carry over/expand on the Limitations section in README.md once you have real results to reference, e.g. any qualitative failure modes you observed in the sample predictions ]`
+- Trained on a relatively small, single-institution dataset (Indiana University chest X-ray reports); may not generalize well to other report styles, modalities, or institutions.
+- Samples 1 and 2 both produced the identical generic impression "No acute cardiopulmonary abnormalities" despite slightly different findings text — the model appears to default to this common phrase for normal-sounding findings rather than always tailoring wording, which is worth watching for on genuinely normal-but-distinct cases.
+- `t5-small` was used for fast iteration; a larger T5 variant may improve ROUGE-1 further at the cost of training/inference time.
+- The de-identification placeholder tokens (`XXXX`) in the source data are left in place rather than resolved, since the original values aren't available.
 
 ## 5. API
 

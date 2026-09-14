@@ -12,12 +12,20 @@ from transformers import T5ForConditionalGeneration, T5Tokenizer
 
 from src import config
 
+# Keep PyTorch to a single thread -- on a constrained free-tier host, extra
+# threads cost memory/overhead without meaningfully speeding up a tiny
+# t5-small model, and it's one less thing competing for the ~512MB budget.
+torch.set_num_threads(1)
+
 
 def load_model(model_dir=config.FINAL_MODEL_DIR):
     """Load the fine-tuned model + tokenizer onto the best available device."""
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     tokenizer = T5Tokenizer.from_pretrained(model_dir)
-    model = T5ForConditionalGeneration.from_pretrained(model_dir).to(device)
+    # low_cpu_mem_usage avoids PyTorch briefly holding two full copies of the
+    # weights in memory while loading -- important on a memory-constrained
+    # deployment host (e.g. Render's free 512MB tier).
+    model = T5ForConditionalGeneration.from_pretrained(model_dir, low_cpu_mem_usage=True).to(device)
     model.eval()
     return model, tokenizer, device
 
