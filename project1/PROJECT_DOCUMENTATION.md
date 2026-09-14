@@ -5,7 +5,7 @@
 - **Task**: Generate an IMPRESSION summary from the FINDINGS section of a chest X-ray report.
 - **Base model**: `t5-small`
 - **Fine-tuning approach**: Full fine-tuning via Hugging Face `Seq2SeqTrainer` on the FINDINGS -> IMPRESSION pairs from the NLM Open-i dataset, with a `"summarize: "` task prefix.
-- **Training data size**: 271 test examples (held out, untouched until final evaluation). [ FILL IN — train and validation row counts, printed near the top of the `data_cleaning_split` stage output, e.g. "Train rows: XXXX -> ...", "Validation rows: XXX -> ..." ]
+- **Training data size**: 2,712 cleaned report pairs total (707 exact duplicates removed before splitting), split into 2,197 train / 244 validation / 271 test.
 - **Key hyperparameters used for the final model**: 4 epochs, batch size 8, learning rate 3e-4, seed 42 (pipeline defaults — confirm these match what you actually ran if you passed any custom flags).
 
 ## 2. Methodology
@@ -44,6 +44,7 @@
 
 ## 6. Deployment
 
-- **Hosting platform used**: `[ FILL IN — e.g. Render ]`
-- **Live URL**: `[ FILL IN ]`
+- **Hosting platform used**: Render (Standard instance, 2GB RAM)
+- **Live URL**: https://aliqureshi.onrender.com
 - **Start command**: `python app_deploy.py`
+- **Model hosting**: fine-tuned weights hosted on the Hugging Face Hub (`aliaq/radiology-findings-summarizer`) and downloaded by the API at startup via the `MODEL_DIR` environment variable, rather than bundled into the deployment.
