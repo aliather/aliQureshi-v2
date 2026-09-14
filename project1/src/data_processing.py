@@ -1,21 +1,25 @@
 """
-01_data_processing.py
+data_processing.py  (Stage 1 of the pipeline)
 
 Parses the raw NLM/Indiana University Chest X-ray radiology report XML files
-(one file per report, in the 'ecgen-radiology' folder extracted from
-NLMCXR_reports.tgz) into a single flat CSV file suitable for modelling.
+(one file per report, in data/raw/ecgen-radiology/) into a single flat CSV
+file suitable for modelling.
 
 Only the FINDINGS and IMPRESSION fields are kept, per the project spec.
 Reports missing either field are dropped.
 
 Usage:
-    python 01_data_processing.py --input_dir ecgen-radiology --output_csv reports_flat.csv
+    python -m src.data_processing
+    python -m src.data_processing --input_dir data/raw/ecgen-radiology --output_csv data/processed/reports_flat.csv
 """
 
 import argparse
 import csv
 import glob
+import os
 import xml.etree.ElementTree as ET
+
+from src import config
 
 
 def extract_findings_impression(xml_path):
@@ -43,17 +47,24 @@ def extract_findings_impression(xml_path):
 
 def process_directory(input_dir, output_csv):
     xml_files = sorted(glob.glob(f"{input_dir}/*.xml"))
+    if not xml_files:
+        raise FileNotFoundError(
+            f"No XML files found in '{input_dir}'. Make sure you extracted "
+            f"NLMCXR_reports.tgz and placed the 'ecgen-radiology' folder in data/raw/."
+        )
+
     rows = []
     dropped = 0
 
     for xml_path in xml_files:
-        report_id = xml_path.split("/")[-1].replace(".xml", "")
+        report_id = os.path.basename(xml_path).replace(".xml", "")
         findings, impression = extract_findings_impression(xml_path)
         if findings and impression:
             rows.append({"id": report_id, "findings": findings, "impression": impression})
         else:
             dropped += 1
 
+    os.makedirs(os.path.dirname(output_csv), exist_ok=True)
     with open(output_csv, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=["id", "findings", "impression"])
         writer.writeheader()
@@ -65,10 +76,14 @@ def process_directory(input_dir, output_csv):
     print(f"Output written to: {output_csv}")
 
 
+def main(input_dir=config.RAW_DIR, output_csv=config.REPORTS_FLAT_CSV):
+    process_directory(input_dir, output_csv)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Process raw radiology report XMLs into a flat CSV.")
-    parser.add_argument("--input_dir", default="ecgen-radiology", help="Directory containing report XML files")
-    parser.add_argument("--output_csv", default="reports_flat.csv", help="Path to write the flat CSV file")
+    parser.add_argument("--input_dir", default=config.RAW_DIR)
+    parser.add_argument("--output_csv", default=config.REPORTS_FLAT_CSV)
     args = parser.parse_args()
 
-    process_directory(args.input_dir, args.output_csv)
+    main(args.input_dir, args.output_csv)

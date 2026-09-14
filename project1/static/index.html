@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Radiology Findings Summarizer</title>
+<style>
+  body {
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    max-width: 720px;
+    margin: 40px auto;
+    padding: 0 20px;
+    color: #1a1a1a;
+    background: #f7f8fa;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+  p.subtitle { color: #555; margin-top: 0; }
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    padding: 12px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    resize: vertical;
+  }
+  button {
+    margin-top: 12px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:disabled { background: #93b4f0; cursor: not-allowed; }
+  #result {
+    margin-top: 24px;
+    padding: 16px;
+    background: white;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    min-height: 40px;
+    white-space: pre-wrap;
+  }
+  #error { color: #b91c1c; margin-top: 12px; }
+  .label { font-weight: 600; font-size: 0.85rem; color: #555; text-transform: uppercase; letter-spacing: 0.03em; }
+</style>
+</head>
+<body>
+  <h1>Radiology Findings Summarizer</h1>
+  <p class="subtitle">Enter a chest X-ray FINDINGS section below to generate an IMPRESSION summary.</p>
+
+  <div class="label">Findings</div>
+  <textarea id="findings" placeholder="e.g. The lungs are clear. Heart size and mediastinal contours are normal. No osseous abnormalities."></textarea>
+  <br>
+  <button id="submitBtn" onclick="summarize()">Generate Impression</button>
+
+  <div id="error"></div>
+
+  <div id="resultWrapper" style="display:none;">
+    <div class="label" style="margin-top:20px;">Generated Impression</div>
+    <div id="result"></div>
+  </div>
+
+<script>
+async function summarize() {
+  const findings = document.getElementById('findings').value;
+  const btn = document.getElementById('submitBtn');
+  const errorEl = document.getElementById('error');
+  const resultWrapper = document.getElementById('resultWrapper');
+  const resultEl = document.getElementById('result');
+
+  errorEl.textContent = '';
+  resultWrapper.style.display = 'none';
+
+  if (!findings.trim()) {
+    errorEl.textContent = 'Please enter some findings text first.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+
+  try {
+    const response = await fetch('/summarize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ findings })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      errorEl.textContent = data.error || 'Something went wrong.';
+    } else {
+      resultEl.textContent = data.impression;
+      resultWrapper.style.display = 'block';
+    }
+  } catch (err) {
+    errorEl.textContent = 'Could not reach the API. Please try again.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate Impression';
+  }
+}
+</script>
+</body>
+</html>

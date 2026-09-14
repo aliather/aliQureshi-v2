@@ -1,0 +1,7 @@
+# Dependencies required to run the full pipeline: data processing, training, evaluation.
+torch>=2.1
+transformers>=4.41
+datasets>=2.19
+accelerate>=0.30
+sentencepiece>=0.2.0
+rouge-score>=0.1.2

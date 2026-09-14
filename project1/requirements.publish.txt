@@ -1,0 +1,7 @@
+# Dependencies required to run the deployed API + web interface.
+torch>=2.1
+transformers>=4.41
+sentencepiece>=0.2.0
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
