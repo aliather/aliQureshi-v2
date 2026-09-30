@@ -13,9 +13,11 @@ Removed as DUPLICATES (the first copy, in sorted path order, is kept):
     - exact duplicates: identical file bytes (MD5)
     - near duplicates: the same photo re-saved/resized, detected with a 64-bit
       perceptual difference hash (Hamming distance <= NEAR_DUPLICATE_MAX_DISTANCE)
-      AND a near-identical average colour. The colour check matters for a
-      fashion catalog: the same garment in a different colour has a very
-      similar shape hash but is a genuinely different product.
+      AND near-identical pixels on a 32x32 colour thumbnail (at most 1% of
+      pixels differing noticeably). The pixel check matters for a fashion
+      catalog: a different garment with a similar silhouette, or the same
+      garment in another colour, can share a shape hash but is a genuinely
+      different product.
 
 Every kept image is converted to RGB (transparency flattened onto white),
 downscaled to at most CLEAN_MAX_SIDE, and saved as JPEG to
@@ -32,9 +34,10 @@ import pandas as pd
 from PIL import Image
 
 from src import config
-from src.image_utils import dhash, mean_color, resize_max_side, to_rgb
+from src.image_utils import dhash, resize_max_side, tiny_thumbnail, to_rgb
 
-NEAR_DUPLICATE_MAX_COLOR_DISTANCE = 12.0  # Euclidean distance between mean RGB colours (0-255 scale)
+PIXEL_DIFFERENCE_LEVEL = 32              # a thumbnail pixel "differs" if any channel differs by more than this (0-255)
+NEAR_DUPLICATE_MAX_DIFFERING_PIXELS = 0.01  # ...and at most this share of pixels may differ
 
 
 def _popcount(values):
@@ -46,24 +49,25 @@ def _popcount(values):
     return table[as_bytes].sum(axis=1)
 
 
-def find_near_duplicates(hashes, colors, max_distance, max_color_distance):
+def find_near_duplicates(hashes, thumbnails, max_distance, max_differing_pixels):
     """Return {index_of_duplicate: index_of_kept_original} for near-duplicate images.
 
     Greedy in index order: each image not already marked as a duplicate
-    claims every later image within the hash and colour thresholds.
+    claims every later image whose hash is within max_distance bits AND whose
+    thumbnail differs in at most max_differing_pixels of its pixels.
     """
     hashes = np.asarray(hashes, dtype=np.uint64)
-    colors = np.asarray(colors, dtype=np.float32)
+    thumbnails = np.asarray(thumbnails, dtype=np.int16)
     duplicate_of = {}
     for i in range(len(hashes)):
         if i in duplicate_of:
             continue
         later = np.arange(i + 1, len(hashes))
-        if later.size == 0:
-            break
-        close_hash = _popcount(hashes[later] ^ hashes[i]) <= max_distance
-        close_color = np.linalg.norm(colors[later] - colors[i], axis=1) <= max_color_distance
-        for j in later[close_hash & close_color]:
+        candidates = later[_popcount(hashes[later] ^ hashes[i]) <= max_distance]
+        if candidates.size == 0:
+            continue
+        differing = (np.abs(thumbnails[candidates] - thumbnails[i]).max(axis=-1) > PIXEL_DIFFERENCE_LEVEL).mean(axis=(1, 2))
+        for j in candidates[differing <= max_differing_pixels]:
             duplicate_of.setdefault(int(j), i)
     return duplicate_of
 
@@ -117,7 +121,7 @@ def main(
     if os.path.isdir(clean_images_dir):
         shutil.rmtree(clean_images_dir)  # generated folder: start fresh so stale files never linger
     os.makedirs(clean_images_dir)
-    catalog, hashes, colors, used_ids = [], [], [], set()
+    catalog, hashes, thumbnails, used_ids = [], [], [], set()
     for _, row in manifest.iterrows():
         with Image.open(os.path.join(raw_images_dir, row["raw_path"])) as img:
             rgb = to_rgb(img)
@@ -141,11 +145,11 @@ def main(
             }
         )
         hashes.append(dhash(clean))
-        colors.append(mean_color(clean))
+        thumbnails.append(tiny_thumbnail(clean))
 
     # 4. Near duplicates.
     duplicate_of = find_near_duplicates(
-        hashes, colors, config.NEAR_DUPLICATE_MAX_DISTANCE, NEAR_DUPLICATE_MAX_COLOR_DISTANCE
+        hashes, thumbnails, config.NEAR_DUPLICATE_MAX_DISTANCE, NEAR_DUPLICATE_MAX_DIFFERING_PIXELS
     )
     for idx, original_idx in sorted(duplicate_of.items()):
         entry = catalog[idx]

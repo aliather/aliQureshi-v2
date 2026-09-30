@@ -13,8 +13,9 @@ embeddings capture garment type, colour, pattern and style without needing
 labels. **Processing and cleaning:** every file in the Kaggle `images` folder was
 checked to see whether it decodes. Unreadable, non-image, tiny (<64 px) and blank
 files were removed, along with exact duplicates (identical MD5) and near
-duplicates (64-bit perceptual hash within 4 bits *and* a near-identical average
-colour, so that colour variants of the same garment are kept). This left
+duplicates (64-bit perceptual hash within 4 bits, confirmed by near-identical
+pixels on a 32x32 colour thumbnail, so that colour variants and different
+garments with a similar silhouette are kept). This left
 **[run] N** of **[run] M** images; every removal and its reason is logged in
 `removed_images.csv`. Kept images were converted to RGB (transparency flattened
 onto white) and capped at 512 px. **Feature creation:** a torchvision chain pads

@@ -99,7 +99,7 @@ assets and the documented results, in one command.
    | Step | Script | What it does |
    |---|---|---|
    | 1 | `src/data_processing.py` | Scans `data/raw/images/`, checks every file decodes, and records size, dimensions and MD5 in `raw_manifest.csv` |
-   | 2 | `src/data_cleaning.py` | Removes unreadable, non-image, tiny and blank files, plus exact duplicates (MD5) and near duplicates (perceptual hash + colour check). Writes cleaned RGB JPEGs to `data/processed/images/`, `clean_catalog.csv`, and `removed_images.csv` with a reason for every removal |
+   | 2 | `src/data_cleaning.py` | Removes unreadable, non-image, tiny and blank files, plus exact duplicates (MD5) and near duplicates (perceptual hash confirmed by a pixel check). Writes cleaned RGB JPEGs to `data/processed/images/`, `clean_catalog.csv`, and `removed_images.csv` with a reason for every removal |
    | 3 | `src/feature_creation.py` | Defines the transformation chain (RGB, pad to square, resize 224, centre crop, tensor, CLIP normalisation) and saves `docs/transform_examples.png` |
    | 4 | `src/model_building.py` | Loads CLIP, embeds every cleaned image, and saves `embeddings.npy`, `catalog.csv`, `thumbnails/` and `model_info.json` to `models/final/` |
    | 5 | `src/model_outputs.py` | Plots the top 5 recommendations for one test image with their scores (`docs/sample_output.png`), and writes similarity statistics over all test images to `docs/evaluation.json` |

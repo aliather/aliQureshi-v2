@@ -1,13 +1,15 @@
-# Raw and processed data (keep the folder, not the contents)
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
+# Raw and processed data (keep the folder, not the contents).
+# The **/ prefix applies these to every project folder (project1/, project2/, ...);
+# without it, patterns containing a slash only match at the repo root.
+**/data/raw/*
+!**/data/raw/.gitkeep
+**/data/processed/*
+!**/data/processed/.gitkeep
 
-# Trained model weights (keep the folder, not the contents)
-models/final/*
-!models/final/.gitkeep
-models/checkpoints/
+# Trained model weights / generated model assets (keep the folder, not the contents)
+**/models/final/*
+!**/models/final/.gitkeep
+**/models/checkpoints/
 
 # Python
 __pycache__/

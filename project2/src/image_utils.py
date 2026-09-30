@@ -50,6 +50,11 @@ def dhash(img, hash_size=8):
     return int(np.packbits(bits).view(">u8")[0])
 
 
-def mean_color(img):
-    """Average RGB colour, used alongside dhash so colour variants of one product aren't treated as duplicates."""
-    return np.asarray(img.resize((32, 32)), dtype=np.float32).reshape(-1, 3).mean(axis=0)
+def tiny_thumbnail(img, size=32):
+    """size x size RGB array, used to confirm dhash near-duplicate candidates pixel by pixel.
+
+    dhash only sees greyscale shape, so two different garments with a similar
+    silhouette (or the same garment in another colour) can share a hash. Comparing
+    tiny colour thumbnails tells a genuine re-saved copy apart from those.
+    """
+    return np.asarray(img.resize((size, size), Image.Resampling.BILINEAR), dtype=np.uint8)
