@@ -1,0 +1,15 @@
+# Dependencies required to run the deployed web app.
+# torch is pinned to the CPU-only build (via --extra-index-url) since
+# hosting platforms like Render don't have a GPU, and the default torch
+# install otherwise pulls several GB of unused CUDA libraries.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.1
+torchvision>=0.16
+transformers>=4.41
+huggingface_hub>=0.23
+numpy>=1.24
+pandas>=2.0
+pillow>=10.0
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
