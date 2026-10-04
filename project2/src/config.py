@@ -30,6 +30,9 @@ FINAL_ASSETS_DIR = os.path.join(MODEL_DIR, "final")
 EMBEDDINGS_FILE = "embeddings.npy"
 CATALOG_FILE = "catalog.csv"
 THUMBNAILS_DIR = "thumbnails"
+# Single-file copy of thumbnails/ for hosting: tens of thousands of small files
+# are slow to download one by one from the Hugging Face Hub.
+THUMBNAILS_ARCHIVE = "thumbnails.zip"
 MODEL_INFO_FILE = "model_info.json"
 
 DOCS_DIR = os.path.join(ROOT_DIR, "docs")

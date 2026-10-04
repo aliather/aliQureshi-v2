@@ -167,9 +167,14 @@ thumbnails and model info), which are git-ignored because they're generated
 and large. As in Project 1, host them on the Hugging Face Hub and let the app
 download them at startup:
 
-1. Upload the folder:
-   `huggingface-cli upload <your-user>/fashion-recommender-assets models/final .`
-2. On the host (e.g. Render), set the environment variable
+1. Zip the thumbnails into one file (the app unpacks it on first start, which is
+   much faster than downloading tens of thousands of small files), then upload
+   everything except the thumbnails folder:
+   ```
+   cd models/final/thumbnails && zip -q -0 -r ../thumbnails.zip . && cd ../../..
+   hf upload <your-user>/fashion-recommender-assets models/final . --exclude "thumbnails/*"
+   ```
+2. On the host (e.g. Render, with Root Directory `project2`), set the environment variable
    `ASSETS_DIR=<your-user>/fashion-recommender-assets`.
 3. Set the build command to `pip install -r requirements.publish.txt` and the
    start command to `python app_deploy.py` (it reads `PORT`), or directly to

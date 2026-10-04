@@ -17,6 +17,7 @@ once and reused for every query.
 
 import json
 import os
+import zipfile
 
 import numpy as np
 import pandas as pd
@@ -52,6 +53,10 @@ class Recommender:
         if len(self.catalog) != len(self.embeddings):
             raise ValueError("catalog.csv and embeddings.npy are out of sync; re-run model_building.py")
         self.thumbnails_dir = os.path.join(self.assets_dir, config.THUMBNAILS_DIR)
+        archive = os.path.join(self.assets_dir, config.THUMBNAILS_ARCHIVE)
+        if not os.path.isdir(self.thumbnails_dir) and os.path.isfile(archive):
+            with zipfile.ZipFile(archive) as zf:
+                zf.extractall(self.thumbnails_dir)
 
         # Always use the same encoder the catalog was embedded with.
         self.model, self.device = load_encoder(self.model_info["model_name"])
