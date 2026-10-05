@@ -180,6 +180,20 @@ download them at startup:
    start command to `python app_deploy.py` (it reads `PORT`), or directly to
    `uvicorn src.api:app --host 0.0.0.0 --port $PORT`.
 
+### Free option: Hugging Face Spaces
+
+`Dockerfile` builds the app for a Docker Space (port 7860, `ASSETS_DIR` preset).
+From `project2/`, create the Space and upload the app files plus the Space card:
+
+```
+hf repo create <your-user>/fashion-recommender --repo-type space --space_sdk docker
+hf upload <your-user>/fashion-recommender . . --repo-type space --include "Dockerfile" "app_deploy.py" "requirements.publish.txt" "src/*" "static/*"
+hf upload <your-user>/fashion-recommender deploy/hf_space/README.md README.md --repo-type space
+```
+
+The app is then live at `https://<your-user>-fashion-recommender.hf.space`.
+Free Spaces sleep when idle, so the first visit after a while takes about a minute.
+
 The app downloads the CLIP weights on first start and keeps them in memory
 (about 350 MB for the vision encoder alone), so use an instance with at least
 1 GB of RAM. Project 1 used Render's Standard (2 GB) instance.
