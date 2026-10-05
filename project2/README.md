@@ -4,6 +4,8 @@ Upload a photo of an item of clothing and get the 5 most visually similar
 products from a fashion retailer's catalog, each with its cosine similarity
 score. Built as a prototype recommendation feature for an online store.
 
+**Live app:** https://fashion-recommender-8ig0.onrender.com
+
 ## Project overview
 
 - **Data**: the Vibrent Clothes Rental dataset from Kaggle

@@ -3,6 +3,8 @@
 > Numbers below come from the final run of `python run_pipeline.py`
 > (`data/processed/removed_images.csv` and `docs/evaluation.json`), the same
 > run that produced the deployed model.
+>
+> **Live app:** https://fashion-recommender-8ig0.onrender.com
 
 ## Model summary
 
