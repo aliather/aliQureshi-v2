@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Product Recommendations</title>
+<style>
+  body {
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 0 20px;
+    color: #1a1a1a;
+    background: #f7f8fa;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  p.subtitle { color: #555; margin-top: 0; line-height: 1.5; }
+  button, .upload-label {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:disabled { background: #93b4f0; cursor: not-allowed; }
+  input[type=file] { display: none; }
+  #preview {
+    margin-top: 16px;
+    width: 240px;
+    height: 240px;
+    background: white;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    overflow: hidden;
+  }
+  #preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #error { color: #b91c1c; margin-top: 12px; }
+  #results {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .card {
+    background: white;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+  .card .score { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .card .score span { color: #555; font-weight: 400; }
+  .card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+  @media (max-width: 640px) { #results { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+  <h1>Visual Product Recommendations</h1>
+  <p class="subtitle">
+    Upload a photo of an item of clothing you like, then press <b>Recommend</b> to see the
+    5 most visually similar products from our catalog. Each result shows its cosine
+    similarity score to your photo (1.0 = identical; scores above 0.7 indicate a close match).
+    For best results use a clear photo of a single garment.
+  </p>
+
+  <label class="upload-label" for="fileInput">Upload Image</label>
+  <input type="file" id="fileInput" accept="image/*">
+
+  <div id="preview">No image selected</div>
+
+  <button id="recommendBtn" disabled>Recommend</button>
+  <div id="error"></div>
+
+  <div id="results"></div>
+
+<script>
+  const fileInput = document.getElementById("fileInput");
+  const preview = document.getElementById("preview");
+  const recommendBtn = document.getElementById("recommendBtn");
+  const errorBox = document.getElementById("error");
+  const resultsBox = document.getElementById("results");
+
+  fileInput.addEventListener("change", () => {
+    errorBox.textContent = "";
+    resultsBox.innerHTML = "";
+    const file = fileInput.files[0];
+    if (!file) return;
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.alt = "Your uploaded image";
+    preview.innerHTML = "";
+    preview.appendChild(img);
+    recommendBtn.disabled = false;
+  });
+
+  recommendBtn.addEventListener("click", async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    errorBox.textContent = "";
+    resultsBox.innerHTML = "";
+    recommendBtn.disabled = true;
+    recommendBtn.textContent = "Finding similar items...";
+
+    const form = new FormData();
+    form.append("image", file);
+    form.append("top_n", "5");
+    try {
+      const response = await fetch("/recommend", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Something went wrong.");
+      for (const r of data.results) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const score = document.createElement("div");
+        score.className = "score";
+        score.innerHTML = `Image ${r.rank} <span>similarity</span> ${r.score.toFixed(3)}`;
+        const img = document.createElement("img");
+        img.src = r.image_url;
+        img.alt = `Recommended product ${r.rank}`;
+        card.appendChild(score);
+        card.appendChild(img);
+        resultsBox.appendChild(card);
+      }
+    } catch (err) {
+      errorBox.textContent = err.message;
+    } finally {
+      recommendBtn.disabled = false;
+      recommendBtn.textContent = "Recommend";
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "model_name": "openai/clip-vit-base-patch32",
+  "catalog_size": 30217,
+  "num_test_images": 25,
+  "top_n": 5,
+  "mean_top1_score": 0.981,
+  "mean_topn_score": 0.9327,
+  "median_topn_score": 0.9377,
+  "share_of_topn_scores_above_target": 1.0,
+  "target_similarity": 0.7,
+  "sample_test_image": "09768ab97f704addb2df19d439bc1993.jpg",
+  "sample_results": [
+    {
+      "image_id": "244b6062aa5144fe9d425bdad17e2cd7",
+      "score": 0.9918
+    },
+    {
+      "image_id": "24e143f943444532b6c4e655bd8a3ed0",
+      "score": 0.9807
+    },
+    {
+      "image_id": "6c24bb87cfdb422ea525dbf61cb268e6",
+      "score": 0.9754
+    },
+    {
+      "image_id": "c97c3c7c4ce5431e82f915f21e091faf",
+      "score": 0.9698
+    },
+    {
+      "image_id": "718fdbd1de654d968f263e695b60f31d",
+      "score": 0.9693
+    }
+  ]
+}
