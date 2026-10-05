@@ -38,9 +38,15 @@ def resolve_assets_dir(assets_dir):
     """
     if os.path.isdir(assets_dir):
         return assets_dir
-    from huggingface_hub import snapshot_download
+    from huggingface_hub import list_repo_files, snapshot_download
 
-    return snapshot_download(repo_id=assets_dir, repo_type=os.environ.get("ASSETS_REPO_TYPE", "model"))
+    repo_type = os.environ.get("ASSETS_REPO_TYPE", "model")
+    # When the repo has thumbnails.zip, skip any loose thumbnails/ files:
+    # tens of thousands of small downloads are slow and rate-limited.
+    ignore = None
+    if config.THUMBNAILS_ARCHIVE in list_repo_files(assets_dir, repo_type=repo_type):
+        ignore = [f"{config.THUMBNAILS_DIR}/*"]
+    return snapshot_download(repo_id=assets_dir, repo_type=repo_type, ignore_patterns=ignore)
 
 
 class Recommender:
