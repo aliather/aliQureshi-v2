@@ -35,15 +35,11 @@
   }
   .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3f8f5a; }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px) 60px; }
-  .hero { padding: 46px 0 30px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: end; }
+  .hero { padding: 46px 0 30px; }
   .eyebrow { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; margin: 0 0 14px; }
   h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.08; margin: 0 0 14px; letter-spacing: -0.02em; }
   h1 em { color: var(--accent); }
   .lead { color: var(--muted); margin: 0; max-width: 520px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .stat b { display: block; font-family: var(--serif); font-size: 1.45rem; font-weight: 400; }
-  .stat span { font-size: 0.74rem; color: var(--muted); }
 
   .app { display: grid; grid-template-columns: 340px 1fr; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
   .left { border-right: 1px solid var(--line); padding: 24px; }
@@ -98,10 +94,6 @@
   .item .rank { position: absolute; top: 8px; left: 8px; background: #fff; border-radius: 99px; font-size: 0.7rem; padding: 2px 8px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .item .info { padding: 10px 12px 12px; }
   .item .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; }
-  .item .pct { font-weight: 700; color: var(--accent); background: var(--chip); padding: 1px 7px; border-radius: 6px; font-size: 0.78rem; }
-  .meter { height: 4px; background: #eeeae2; border-radius: 99px; margin-top: 8px; overflow: hidden; }
-  .meter span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-  .item .sub { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   .skeleton { border-radius: 12px; aspect-ratio: 1 / 1.4; background: linear-gradient(90deg, #f1efea 25%, #e9e5dc 50%, #f1efea 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
@@ -116,7 +108,6 @@
   footer { margin-top: 36px; font-size: 0.78rem; color: var(--muted); }
 
   @media (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; gap: 22px; }
     .app { grid-template-columns: 1fr; }
     .left { border-right: none; border-bottom: 1px solid var(--line); }
     .drop { aspect-ratio: 4 / 3; }
@@ -136,11 +127,6 @@
       <p class="eyebrow">Less searching. More finding.</p>
       <h1>See something you like?<br><em>Find its closest matches.</em></h1>
       <p class="lead">Upload a photo of a garment, or pick one of ours, and the model searches the whole catalogue for pieces with a similar shape, colour, pattern and texture.</p>
-    </div>
-    <div class="stats">
-      <div class="stat"><b>CLIP</b><span>ViT-B/32 image encoder</span></div>
-      <div class="stat"><b>512-d</b><span>embedding per image</span></div>
-      <div class="stat"><b>0.93</b><span>mean top-5 similarity on test images</span></div>
     </div>
   </section>
 
@@ -186,7 +172,7 @@
     <div><h4>1 · Clean</h4><p>50,268 raw images checked; broken, tiny, blank and duplicate files removed, leaving 30,217.</p></div>
     <div><h4>2 · Embed</h4><p>Each image is padded to a square, resized to 224px and turned into a 512-number vector by CLIP.</p></div>
     <div><h4>3 · Compare</h4><p>Your photo goes through the same steps, then is scored against every catalogue vector with cosine similarity.</p></div>
-    <div><h4>4 · Rank</h4><p>The highest-scoring pieces are returned. A score above 0.70 counts as a close visual match.</p></div>
+    <div><h4>4 · Rank</h4><p>The closest pieces in the catalogue are returned, best match first.</p></div>
   </section>
 
   <footer>Built for an AI engineering traineeship · pre-trained CLIP used unsupervised, no labels or fine-tuning.</footer>
@@ -295,16 +281,13 @@
       const grid = document.createElement("div");
       grid.className = "grid";
       data.results.forEach((r, i) => {
-        const pct = Math.max(0, Math.min(100, r.score * 100));
         const el = document.createElement("div");
         el.className = "item";
         el.style.animationDelay = (i * 40) + "ms";
         el.innerHTML = `
           <div class="img"><span class="rank">#${r.rank}</span><img loading="lazy" alt="Visual match ${r.rank}"></div>
           <div class="info">
-            <div class="row"><span>Visual match ${r.rank}</span><span class="pct">${r.score.toFixed(3)}</span></div>
-            <div class="meter"><span style="width:${pct}%"></span></div>
-            <div class="sub">Cosine similarity</div>
+            <div class="row"><span>Visual match ${r.rank}</span></div>
           </div>`;
         el.querySelector("img").src = r.image_url;
         grid.appendChild(el);
