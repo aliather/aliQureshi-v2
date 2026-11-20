@@ -5,137 +5,324 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visual Product Recommendations</title>
 <style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --ink: #1c1d1a;
+    --muted: #6d6e66;
+    --line: #e4e0d6;
+    --accent: #2f4f3a;
+    --accent-dark: #233c2c;
+    --accent-soft: #e8efe9;
+    --chip: #eef1ea;
+    --error: #b42318;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-    max-width: 960px;
-    margin: 40px auto;
-    padding: 0 20px;
-    color: #1a1a1a;
-    background: #f7f8fa;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif; line-height: 1.5;
   }
-  h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
-  p.subtitle { color: #555; margin-top: 0; line-height: 1.5; }
-  button, .upload-label {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 10px 20px;
-    font-size: 1rem;
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px clamp(20px, 4vw, 48px); border-bottom: 1px solid var(--line);
   }
-  button:disabled { background: #93b4f0; cursor: not-allowed; }
+  .logo { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+  .logo small { font-family: inherit; font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-left: 12px; letter-spacing: 0; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #fff;
+    border-radius: 99px; padding: 6px 14px; font-size: 0.8rem; color: var(--muted); white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3f8f5a; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px) 60px; }
+  .hero { padding: 46px 0 30px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: end; }
+  .eyebrow { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; margin: 0 0 14px; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.08; margin: 0 0 14px; letter-spacing: -0.02em; }
+  h1 em { color: var(--accent); }
+  .lead { color: var(--muted); margin: 0; max-width: 520px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .stat b { display: block; font-family: var(--serif); font-size: 1.45rem; font-weight: 400; }
+  .stat span { font-size: 0.74rem; color: var(--muted); }
+
+  .app { display: grid; grid-template-columns: 340px 1fr; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .left { border-right: 1px solid var(--line); padding: 24px; }
+  .right { padding: 24px; min-width: 0; }
+  .step { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 0 0 16px; }
+  .step span { width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+  .right-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .right-head .step { margin: 0; }
+
+  .drop {
+    border: 1.5px dashed #cfc9bb; border-radius: 14px; background: #faf9f6; aspect-ratio: 1 / 1.05;
+    display: grid; place-items: center; text-align: center; cursor: pointer; overflow: hidden; position: relative;
+    transition: border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .drop .hint { color: var(--muted); font-size: 0.88rem; padding: 20px; }
+  .drop .hint b { display: block; color: var(--ink); font-size: 0.95rem; margin-bottom: 4px; }
   input[type=file] { display: none; }
-  #preview {
-    margin-top: 16px;
-    width: 240px;
-    height: 240px;
-    background: white;
-    border: 1px solid #e2e2e2;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #999;
-    overflow: hidden;
+  .filename { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin: 8px 2px 0; min-height: 20px; }
+  .filename button { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+
+  .label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 22px 0 10px; }
+  .examples { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .examples button {
+    padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer;
+    aspect-ratio: 1; overflow: hidden; transition: border-color .15s, transform .1s;
   }
-  #preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  #error { color: #b91c1c; margin-top: 12px; }
-  #results {
-    margin-top: 24px;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
+  .examples button:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .examples button.active { border: 2px solid var(--accent); }
+  .examples img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  .slider-row output { min-width: 28px; text-align: right; font-weight: 600; }
+
+  .primary {
+    width: 100%; margin-top: 20px; padding: 13px 18px; border: none; border-radius: 10px; background: var(--accent);
+    color: #fff; font: inherit; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
   }
-  .card {
-    background: white;
-    border: 1px solid #e2e2e2;
-    border-radius: 8px;
-    padding: 8px;
-    text-align: center;
+  .primary:hover { background: var(--accent-dark); }
+  .primary:disabled { opacity: .5; cursor: not-allowed; }
+  .status { font-size: 0.82rem; color: var(--muted); margin-top: 10px; min-height: 20px; }
+  .status.error { color: var(--error); }
+  .tips { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+  .tips b { color: var(--ink); display: block; margin-bottom: 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .item { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; animation: rise .35s ease both; }
+  .item .img { position: relative; background: #f1efea; aspect-ratio: 1 / 1.15; }
+  .item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .item .rank { position: absolute; top: 8px; left: 8px; background: #fff; border-radius: 99px; font-size: 0.7rem; padding: 2px 8px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .item .info { padding: 10px 12px 12px; }
+  .item .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; }
+  .item .pct { font-weight: 700; color: var(--accent); background: var(--chip); padding: 1px 7px; border-radius: 6px; font-size: 0.78rem; }
+  .meter { height: 4px; background: #eeeae2; border-radius: 99px; margin-top: 8px; overflow: hidden; }
+  .meter span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .item .sub { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .skeleton { border-radius: 12px; aspect-ratio: 1 / 1.4; background: linear-gradient(90deg, #f1efea 25%, #e9e5dc 50%, #f1efea 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .empty-state { border: 1px dashed var(--line); border-radius: 14px; padding: 60px 20px; text-align: center; color: var(--muted); }
+  .empty-state b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.3rem; color: var(--ink); margin-bottom: 6px; }
+
+  .how { margin-top: 36px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .how div { background: transparent; border-top: 2px solid var(--ink); padding-top: 12px; }
+  .how h4 { margin: 0 0 4px; font-size: 0.9rem; }
+  .how p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+  footer { margin-top: 36px; font-size: 0.78rem; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 22px; }
+    .app { grid-template-columns: 1fr; }
+    .left { border-right: none; border-bottom: 1px solid var(--line); }
+    .drop { aspect-ratio: 4 / 3; }
+    .how { grid-template-columns: 1fr 1fr; }
   }
-  .card .score { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
-  .card .score span { color: #555; font-weight: 400; }
-  .card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
-  @media (max-width: 640px) { #results { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
-  <h1>Visual Product Recommendations</h1>
-  <p class="subtitle">
-    Upload a photo of an item of clothing you like, then press <b>Recommend</b> to see the
-    5 most visually similar products from our catalog. Each result shows its cosine
-    similarity score to your photo (1.0 = identical; scores above 0.7 indicate a close match).
-    For best results use a clear photo of a single garment.
-  </p>
+<header>
+  <div class="logo">lookalike<small>A visual clothing finder</small></div>
+  <div class="badge" id="catalogBadge">30,217 catalogue images</div>
+</header>
 
-  <label class="upload-label" for="fileInput">Upload Image</label>
-  <input type="file" id="fileInput" accept="image/*">
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Less searching. More finding.</p>
+      <h1>See something you like?<br><em>Find its closest matches.</em></h1>
+      <p class="lead">Upload a photo of a garment, or pick one of ours, and the model searches the whole catalogue for pieces with a similar shape, colour, pattern and texture.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>CLIP</b><span>ViT-B/32 image encoder</span></div>
+      <div class="stat"><b>512-d</b><span>embedding per image</span></div>
+      <div class="stat"><b>0.93</b><span>mean top-5 similarity on test images</span></div>
+    </div>
+  </section>
 
-  <div id="preview">No image selected</div>
+  <section class="app">
+    <div class="left">
+      <p class="step"><span>01</span>Your inspiration</p>
+      <label class="drop" id="drop" for="fileInput">
+        <div class="hint" id="dropHint"><b>Drop a photo here</b>or click to upload (JPG, PNG or WEBP, up to 10 MB)</div>
+      </label>
+      <input type="file" id="fileInput" accept="image/*">
+      <div class="filename"><span id="fileName"></span><button id="removeBtn" type="button" hidden>Remove</button></div>
 
-  <button id="recommendBtn" disabled>Recommend</button>
-  <div id="error"></div>
+      <p class="label">Or try an example</p>
+      <div class="examples" id="examples"></div>
 
-  <div id="results"></div>
+      <p class="label">Number of matches</p>
+      <div class="slider-row">
+        <input type="range" id="topN" min="1" max="20" value="12">
+        <output id="topNOut">12</output>
+      </div>
+
+      <button class="primary" id="recommendBtn" disabled><span>Find similar pieces</span><span>→</span></button>
+      <div class="status" id="status" role="status"></div>
+
+      <div class="tips">
+        <b>A little photo advice</b>
+        A clear view of one garment works best. Simple backgrounds help keep the focus on the clothing. Your upload is only used for this search.
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="right-head">
+        <p class="step"><span>02</span>Your discoveries</p>
+        <span class="badge" id="resultCount" hidden></span>
+      </div>
+      <div id="results">
+        <div class="empty-state"><b>Nothing to show yet</b>Choose a photo on the left to see visually similar pieces from the catalogue.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <div><h4>1 · Clean</h4><p>50,268 raw images checked; broken, tiny, blank and duplicate files removed, leaving 30,217.</p></div>
+    <div><h4>2 · Embed</h4><p>Each image is padded to a square, resized to 224px and turned into a 512-number vector by CLIP.</p></div>
+    <div><h4>3 · Compare</h4><p>Your photo goes through the same steps, then is scored against every catalogue vector with cosine similarity.</p></div>
+    <div><h4>4 · Rank</h4><p>The highest-scoring pieces are returned. A score above 0.70 counts as a close visual match.</p></div>
+  </section>
+
+  <footer>Built for an AI engineering traineeship · pre-trained CLIP used unsupervised, no labels or fine-tuning.</footer>
+</div>
 
 <script>
-  const fileInput = document.getElementById("fileInput");
-  const preview = document.getElementById("preview");
-  const recommendBtn = document.getElementById("recommendBtn");
-  const errorBox = document.getElementById("error");
-  const resultsBox = document.getElementById("results");
+  const EXAMPLES = [
+    ["navy-maxi-dress", "Navy maxi dress"],
+    ["black-pleated-top", "Black pleated top"],
+    ["wide-leg-trousers", "Wide-leg trousers"],
+    ["blue-satin-dress", "Blue satin dress"],
+    ["white-shirt", "White shirt"],
+    ["navy-tee", "Navy T-shirt"],
+    ["check-skirt", "Check skirt"],
+    ["floral-wrap-dress", "Floral wrap dress"]
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const fileInput = $("fileInput"), drop = $("drop"), dropHint = $("dropHint");
+  const btn = $("recommendBtn"), status = $("status"), results = $("results");
+  const topN = $("topN"), topNOut = $("topNOut"), fileName = $("fileName"), removeBtn = $("removeBtn");
+  let currentFile = null;
+  let previewUrl = null;
+
+  // Live catalogue size from the API, if available
+  fetch("/health").then(r => r.ok ? r.json() : null).then(d => {
+    if (d && d.catalog_size) $("catalogBadge").textContent = d.catalog_size.toLocaleString() + " catalogue images";
+  }).catch(() => {});
+
+  function setFile(file, label) {
+    currentFile = file;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    drop.innerHTML = "";
+    const img = document.createElement("img");
+    img.src = previewUrl; img.alt = "Your selected garment";
+    drop.appendChild(img);
+    fileName.textContent = label || file.name;
+    removeBtn.hidden = false;
+    btn.disabled = false;
+    status.textContent = ""; status.className = "status";
+  }
+
+  function clearFile() {
+    currentFile = null; fileInput.value = "";
+    drop.innerHTML = ""; drop.appendChild(dropHint);
+    fileName.textContent = ""; removeBtn.hidden = true; btn.disabled = true;
+    document.querySelectorAll(".examples button").forEach(b => b.classList.remove("active"));
+  }
+
+  // Example thumbnails
+  for (const [slug, label] of EXAMPLES) {
+    const b = document.createElement("button");
+    b.type = "button"; b.title = label;
+    b.innerHTML = `<img src="/static/examples/${slug}.jpg" alt="${label}" loading="lazy">`;
+    b.onclick = async () => {
+      try {
+        const res = await fetch(`/static/examples/${slug}.jpg`);
+        const blob = await res.blob();
+        setFile(new File([blob], `${slug}.jpg`, { type: blob.type || "image/jpeg" }), label);
+        document.querySelectorAll(".examples button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        recommend();
+      } catch { status.textContent = "Could not load that example."; status.className = "status error"; }
+    };
+    $("examples").appendChild(b);
+  }
 
   fileInput.addEventListener("change", () => {
-    errorBox.textContent = "";
-    resultsBox.innerHTML = "";
-    const file = fileInput.files[0];
-    if (!file) return;
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);
-    img.alt = "Your uploaded image";
-    preview.innerHTML = "";
-    preview.appendChild(img);
-    recommendBtn.disabled = false;
-  });
-
-  recommendBtn.addEventListener("click", async () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    errorBox.textContent = "";
-    resultsBox.innerHTML = "";
-    recommendBtn.disabled = true;
-    recommendBtn.textContent = "Finding similar items...";
-
-    const form = new FormData();
-    form.append("image", file);
-    form.append("top_n", "5");
-    try {
-      const response = await fetch("/recommend", { method: "POST", body: form });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || "Something went wrong.");
-      for (const r of data.results) {
-        const card = document.createElement("div");
-        card.className = "card";
-        const score = document.createElement("div");
-        score.className = "score";
-        score.innerHTML = `Image ${r.rank} <span>similarity</span> ${r.score.toFixed(3)}`;
-        const img = document.createElement("img");
-        img.src = r.image_url;
-        img.alt = `Recommended product ${r.rank}`;
-        card.appendChild(score);
-        card.appendChild(img);
-        resultsBox.appendChild(card);
-      }
-    } catch (err) {
-      errorBox.textContent = err.message;
-    } finally {
-      recommendBtn.disabled = false;
-      recommendBtn.textContent = "Recommend";
+    if (fileInput.files[0]) {
+      document.querySelectorAll(".examples button").forEach(x => x.classList.remove("active"));
+      setFile(fileInput.files[0]);
     }
   });
+  removeBtn.onclick = clearFile;
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => {
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith("image/")) {
+      document.querySelectorAll(".examples button").forEach(x => x.classList.remove("active"));
+      setFile(f);
+    }
+  });
+  topN.addEventListener("input", () => { topNOut.textContent = topN.value; });
+  topN.addEventListener("change", () => { if (currentFile) recommend(); });
+  btn.onclick = recommend;
+
+  async function recommend() {
+    if (!currentFile) return;
+    const n = parseInt(topN.value, 10);
+    btn.disabled = true;
+    status.className = "status"; status.textContent = "Searching the catalogue…";
+    $("resultCount").hidden = true;
+    results.innerHTML = `<div class="grid">${'<div class="skeleton"></div>'.repeat(n)}</div>`;
+
+    const form = new FormData();
+    form.append("image", currentFile);
+    form.append("top_n", String(n));
+    const started = performance.now();
+    try {
+      const response = await fetch("/recommend", { method: "POST", body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Something went wrong.");
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      data.results.forEach((r, i) => {
+        const pct = Math.max(0, Math.min(100, r.score * 100));
+        const el = document.createElement("div");
+        el.className = "item";
+        el.style.animationDelay = (i * 40) + "ms";
+        el.innerHTML = `
+          <div class="img"><span class="rank">#${r.rank}</span><img loading="lazy" alt="Visual match ${r.rank}"></div>
+          <div class="info">
+            <div class="row"><span>Visual match ${r.rank}</span><span class="pct">${r.score.toFixed(3)}</span></div>
+            <div class="meter"><span style="width:${pct}%"></span></div>
+            <div class="sub">Cosine similarity</div>
+          </div>`;
+        el.querySelector("img").src = r.image_url;
+        grid.appendChild(el);
+      });
+      results.innerHTML = "";
+      results.appendChild(grid);
+      const secs = ((performance.now() - started) / 1000).toFixed(1);
+      $("resultCount").textContent = `${data.results.length} closest matches`;
+      $("resultCount").hidden = false;
+      status.textContent = `Found ${data.results.length} visually similar pieces in ${secs}s.`;
+    } catch (err) {
+      results.innerHTML = `<div class="empty-state"><b>Something went wrong</b>Please try again or use a different photo.</div>`;
+      status.className = "status error";
+      status.textContent = err.message === "Failed to fetch" ? "Could not reach the server. It may be waking up, so try again in a moment." : err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
 </script>
 </body>
 </html>
