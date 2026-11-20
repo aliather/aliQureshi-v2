@@ -27,41 +27,8 @@
     background: var(--bg);
     line-height: 1.5;
   }
-  .layout {
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    min-height: 100vh;
-  }
-  /* ---------- Sidebar ---------- */
-  aside {
-    background: #0f1b2d;
-    color: #c9d4e3;
-    padding: 32px 26px;
-  }
-  aside .brand { color: #fff; font-weight: 700; font-size: 1.05rem; margin: 0 0 4px; }
-  aside .tag { font-size: 0.82rem; color: #8ea0b8; margin: 0 0 28px; }
-  aside h3 {
-    font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
-    color: #7f93ad; margin: 24px 0 6px; font-weight: 600;
-  }
-  aside p.v { margin: 0; color: #fff; font-size: 0.92rem; }
-  aside p.d { margin: 2px 0 0; font-size: 0.8rem; color: #8ea0b8; }
-  .score {
-    margin-top: 28px; padding: 18px; border-radius: 12px;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
-  }
-  .score .big { font-size: 2.2rem; font-weight: 700; color: #fff; line-height: 1.1; }
-  .score .bar { height: 6px; background: rgba(255,255,255,0.12); border-radius: 99px; margin: 12px 0 6px; position: relative; }
-  .score .bar span { position: absolute; inset: 0 auto 0 0; width: 54.07%; background: #34d399; border-radius: 99px; }
-  .score .bar i { position: absolute; left: 30%; top: -4px; bottom: -4px; width: 2px; background: #fbbf24; }
-  .score .legend { font-size: 0.75rem; color: #8ea0b8; display: flex; justify-content: space-between; }
-  .api { margin-top: 24px; font-size: 0.8rem; }
-  .api code {
-    display: block; background: rgba(255,255,255,0.06); color: #e2e8f0;
-    padding: 10px 12px; border-radius: 8px; margin-top: 6px; font-size: 0.78rem; white-space: pre-wrap;
-  }
-  /* ---------- Main ---------- */
-  main { padding: 40px clamp(20px, 4vw, 56px); max-width: 1080px; }
+  .layout { min-height: 100vh; }
+  main { padding: 40px clamp(20px, 4vw, 56px); max-width: 1080px; margin: 0 auto; }
   .eyebrow { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0; }
   h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin: 6px 0 6px; letter-spacing: -0.01em; }
   .lead { color: var(--muted); margin: 0 0 28px; max-width: 640px; }
@@ -125,45 +92,12 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media (max-width: 960px) {
-    .layout { grid-template-columns: 1fr; }
-    aside { padding: 24px; }
     .examples { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 <div class="layout">
-  <aside>
-    <p class="brand">Radiology Findings Summariser</p>
-    <p class="tag">Fine-tuned clinical summarisation model</p>
-
-    <h3>Base model</h3>
-    <p class="v">T5-small</p>
-    <p class="d">Encoder–decoder transformer, ~60M parameters</p>
-
-    <h3>Fine-tuning</h3>
-    <p class="v">Full fine-tune, 4 epochs</p>
-    <p class="d">Seq2SeqTrainer · batch 8 · learning rate 3e-4</p>
-
-    <h3>Data</h3>
-    <p class="v">NLM Open-i chest X-ray reports</p>
-    <p class="d">2,712 cleaned FINDINGS → IMPRESSION pairs<br>2,197 train · 244 validation · 271 test</p>
-
-    <div class="score">
-      <h3 style="margin-top:0">Held-out test score</h3>
-      <div class="big">0.541</div>
-      <p class="d">ROUGE-1 F1 on 271 unseen reports</p>
-      <div class="bar"><span></span><i title="Required minimum 0.30"></i></div>
-      <div class="legend"><span>0</span><span style="color:#fbbf24">min 0.30</span><span>1.0</span></div>
-    </div>
-
-    <div class="api">
-      <h3>REST API</h3>
-      <code>POST /summarize
-{"findings": "..."}
-→ {"impression": "..."}</code>
-    </div>
-  </aside>
 
   <main>
     <p class="eyebrow">Chest X-ray · Findings to impression</p>
